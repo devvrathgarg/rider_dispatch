@@ -1718,3 +1718,90 @@ broken infrastructure was repaired. Two conditions follow from that, and both ar
 
 **Revisit when:** the city stops being a square, at which point the diagonal is no longer
 the worst case and the derivation needs replacing.
+
+---
+
+## 31. RESULT of entry 29: NOT SUPPORTED. The prep-absorption explanation is reopened.
+
+**Date:** 2026-12-18 - **Run exactly as pre-registered**, on the code fixed by entry 30.
+`python scenario_sweep.py 20 62 720,120`, 80 runs, 2819 s.
+
+### The pre-registered test
+
+```
+    prep   orders/hr   mean p90 delta   better   worse   tied
+     720         120       +0.11 min        1       4      15
+     120         217       +0.50 min        6      10       4
+
+shift from highest to lowest prep : -0.39 min   (needed >= +0.10)
+win/loss at the lowest prep       : 6 / 10      (needed better > worse)
+```
+
+**Both conditions fail, and the first fails in the wrong direction.** The hypothesis
+predicted matching would improve relative to greedy as prep fell. It got *worse*: from
++0.11 to +0.50 min. The pilot's favourable 0.33 min shift (entry 29) did not replicate
+on fresh seeds; it reversed.
+
+### What this means, as entry 29 committed in advance
+
+Entries 26-28 explained matching's null result by prep absorbing first-leg travel. That
+explanation **does not survive its own test.** The finding that matching does not beat
+greedy here still stands - it was measured, not inferred. What no longer stands is the
+*reason*. The reason is now unknown.
+
+Per entry 29, the response is **not** to try another statistic, weight or scenario to
+rescue it. None was tried.
+
+### Secondary numbers, reported but deciding nothing
+
+```
+                        prep 720                prep 120
+p50 delivery       1 better / 2 worse      13 better / 3 worse    mean -0.14 min
+max dispatch wait  0 better / 4 worse       1 better / 15 worse   mean +392 s, worst +1706 s
+```
+
+**A post-hoc observation, explicitly not a conclusion:** at prep 120 matching improves
+the middle (p50, 13-3) while badly degrading the tail (max dispatch wait, 15 worse). That
+is the same *redistribution* signature entry 26 diagnosed before ageing was added. One
+candidate explanation is that `AGEING_WEIGHT = 0.2`, sized in entry 28 at 120 orders/hour,
+is too weak at 217 orders/hour, so starvation returns. This was noticed *after* seeing the
+data, so it is a hypothesis for a future pre-registered test, not a finding. Writing it
+up as the explanation now would be exactly the outcome switching entry 29 forbids.
+
+### What to say in an interview
+
+"I wrote down the test and the decision rule before running it, the pilot looked
+favourable, and the holdout said no. So I can tell you matching doesn't beat greedy in
+this setup, and I can tell you my first explanation for why was wrong."
+
+**Revisit when:** someone pre-registers a test of the load-dependent ageing hypothesis
+above, on seeds other than 62-81.
+
+---
+
+## 32. Stage 3 is closed: no load test is built, the resume wording changes, tracing is deferred
+
+**Date:** 2026-12-18 - **Decided by:** Devvrath. **Supersedes entry 11's plan for days 6-7.**
+
+### Load testing
+
+| Option | Tradeoff |
+| --- | --- |
+| A small Python load script using `httpx` | Real throughput and latency numbers with no new tool. Costs an afternoon, plus understanding concurrency well enough to defend the numbers. |
+| k6, as PLAN.md named | The industry tool, but a separate install and a JavaScript test script. The most to learn and defend in one day. |
+| **Reword the claim, build nothing** (chosen) | Zero work. Gives up any answer to "what throughput did it handle?" |
+
+**Why:** the project closes today. The two-process design is what makes the service
+*load-testable*, and that claim is true as it stands. Claiming it *was* load-tested would
+not be. So the wording says what was built.
+
+### Tracing
+
+**Deferred** (chosen over adding OpenTelemetry now): it needs at least three new packages
+and a collector to view the spans, and it appears in no claim the project makes.
+
+**Gives up:** stage 3 entirely. The honest answer to "did you load-test it?" is "no - the
+design isolates the service so it can be, and that's the next thing I'd do."
+
+**Revisit when:** a throughput number is needed. The Python `httpx` script is the
+cheapest route, and the service needs no changes to support it.

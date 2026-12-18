@@ -3,7 +3,8 @@
 A food-delivery dispatch simulator, built to answer one question with evidence rather
 than intuition: **does batched min-cost matching beat greedy nearest-free-rider?**
 
-The answer turned out to be no, for a reason worth more than a yes would have been.
+The answer turned out to be no. The first explanation for *why* was then tested, on a
+test written down before the run, and it failed (entry 31).
 
 ## The result
 
@@ -49,6 +50,19 @@ orders and used less of the fleet than another yet produced a 78-minute worst di
 wait against 16.
 
 The full reasoning, with numbers, is [DECISIONS.md](DECISIONS.md) entries 26 and 27.
+
+**Stage three: the prep explanation failed its pre-registered test.** If prep absorbing
+travel were the reason, matching should do better when prep is short. Entry 29 fixed the
+test before the run; on 20 fresh seeds it went the other way:
+
+```
+prep 720 s (full kitchen)   mean p90 delta +0.11 min   matching 1 better / 4 worse
+prep 120 s (coffee kiosk)   mean p90 delta +0.50 min   matching 6 better / 10 worse
+```
+
+So: **matching does not beat greedy here** (measured), but **why is open again**. The
+prep account above is the explanation as it stood, kept for the record, not a result.
+Entry 31 notes a load-dependent ageing effect as the next hypothesis to test.
 
 ## Running it
 
@@ -218,4 +232,6 @@ approximately-solvable one. So the honest claim is bounded:
 
 Stating that bound is more useful than quietly implying the 1:1 result generalises.
 
-Load testing with k6 and OpenTelemetry tracing are planned next.
+Load testing and tracing were not built (entry 32). The two-process design means the
+service can be load-tested on its own without changes; that is the next step if a
+throughput number is ever needed.
